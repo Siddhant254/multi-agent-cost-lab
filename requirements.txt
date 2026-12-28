@@ -1,0 +1,15 @@
+# Core agent framework
+langgraph
+langchain
+langchain-core
+
+# Ollama integration for local LLM
+langchain-ollama
+
+# Tavily search tool for Researcher agent
+langchain-tavily
+tavily-python
+
+# Config and data validation
+python-dotenv
+pydantic

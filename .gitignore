@@ -1,0 +1,17 @@
+# Virtual environment
+.venv/
+
+# Environment variables - contains API keys, never commit
+.env
+
+# Python cache
+__pycache__/
+*.pyc
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs - observability output will go here later
+logs/
+*.log
