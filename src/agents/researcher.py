@@ -2,7 +2,7 @@
 # No LLM call here, only tool call to save cost and time
 
 import time
-
+from src.core.cost import create_tool_log
 from src.core.state import AgentState
 from src.tools.tavily_search import get_search_tool
 
@@ -27,4 +27,13 @@ def researcher_agent(state: AgentState):
           f"Time: {round(end - start, 2)}s | "
           f"Characters: {len(research_text)}")
 
-    return {"research_data": research_text}
+    usage_log = create_tool_log(
+    agent="researcher",
+    tool="tavily_search",
+    time_taken=end - start,
+)
+
+    return {
+        "research_data": research_text,
+        "usage_logs": [usage_log],
+    }

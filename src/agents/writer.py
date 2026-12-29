@@ -2,7 +2,7 @@
 
 import time
 from langchain_core.messages import SystemMessage, HumanMessage
-
+from src.core.cost import create_usage_log
 from src.core.state import AgentState
 from src.core.llm import get_llm
 from src.core.config import WRITER_MODEL
@@ -31,10 +31,26 @@ def writer_agent(state: AgentState):
     response = llm.invoke(messages)
     end = time.time()
 
-    # Token info from metadata - this is cost data, printing for now
+    # Token info from metadata - this is cost data
     metadata = response.response_metadata
-    print(f"[Writer] Time: {round(end - start, 2)}s | "
-          f"Input tokens: {metadata.get('prompt_eval_count')} | "
-          f"Output tokens: {metadata.get('eval_count')}")
+    input_tokens = metadata.get("prompt_eval_count", 0)
+    output_tokens = metadata.get("eval_count", 0)
+    time_taken = end - start
 
-    return {"report": response.content}
+    print(f"[Writer] Time: {round(time_taken, 2)}s | "
+          f"Input tokens: {input_tokens} | "
+          f"Output tokens: {output_tokens}")
+
+    # Create usage log for cost tracking
+    usage_log = create_usage_log(
+        agent="writer",
+        model=WRITER_MODEL,
+        input_tokens=input_tokens,
+        output_tokens=output_tokens,
+        time_taken=time_taken,
+    )
+
+    return {
+        "report": response.content,
+        "usage_logs": [usage_log],
+    }

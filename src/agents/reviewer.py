@@ -8,6 +8,7 @@ from src.core.state import AgentState
 from src.core.llm import get_llm
 from src.core.config import REVIEWER_MODEL
 from src.core.schemas import ReviewResult
+from src.core.cost import create_usage_log
 from src.prompts.reviewer_prompt import REVIEWER_SYSTEM_PROMPT, get_reviewer_prompt
 
 def code_check(report: str) -> list[str]:
@@ -39,7 +40,7 @@ def reviewer_agent(state: AgentState):
 
     # Step 2 - LLM check with structured output
     llm = get_llm(REVIEWER_MODEL, temperature=0)
-    structured_llm = llm.with_structured_output(ReviewResult)
+    structured_llm = llm.with_structured_output(ReviewResult, include_raw=True)
 
     user_prompt = get_reviewer_prompt(
         topic=state["topic"],
@@ -53,8 +54,16 @@ def reviewer_agent(state: AgentState):
     ]
 
     start = time.time()
-    result = structured_llm.invoke(messages)
+    invoke_result = structured_llm.invoke(messages)
     end = time.time()
+
+    # include_raw=True gives dict with raw response and parsed form
+    result = invoke_result["parsed"]
+    metadata = invoke_result["raw"].response_metadata
+
+    input_tokens = metadata.get("prompt_eval_count", 0)
+    output_tokens = metadata.get("eval_count", 0)
+    time_taken = end - start
 
     # Combine code issues and LLM issues
     all_issues = code_issues + result.issues
@@ -64,9 +73,19 @@ def reviewer_agent(state: AgentState):
 
     print(f"[Reviewer] Score: {result.score}/10 | "
           f"Issues: {all_issues} | "
-          f"Time: {round(end - start, 2)}s")
+          f"Time: {round(time_taken, 2)}s | "
+          f"Tokens: {input_tokens}+{output_tokens}")
+
+    usage_log = create_usage_log(
+        agent="reviewer",
+        model=REVIEWER_MODEL,
+        input_tokens=input_tokens,
+        output_tokens=output_tokens,
+        time_taken=time_taken,
+    )
 
     return {
         "review_score": result.score,
         "review_feedback": feedback,
+        "usage_logs": [usage_log],
     }

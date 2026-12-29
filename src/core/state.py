@@ -2,7 +2,8 @@
 # Every agent reads from this and writes back to this
 # No agent talks directly to another agent
 
-from typing import TypedDict
+from typing import TypedDict, Annotated
+import operator
 
 class AgentState(TypedDict):
     # User input
@@ -26,3 +27,5 @@ class AgentState(TypedDict):
 
     # How many times report was sent back - used to stop infinite loop and control cost
     revision_count: int
+
+    usage_logs: Annotated[list[dict], operator.add]
