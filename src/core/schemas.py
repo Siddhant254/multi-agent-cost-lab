@@ -11,3 +11,18 @@ class RouterDecision(BaseModel):
     reason: str = Field(
         description="One short line explaining why"
     )
+
+
+class ReviewResult(BaseModel):
+    """Reviewer result - quality score and feedback for the report."""
+    score: int = Field(
+        description="Quality score from 1 to 10",
+        ge=1,
+        le=10
+    )
+    issues: list[str] = Field(
+        description="List of problems found in the report, maximum 3 issues"
+    )
+    feedback: str = Field(
+        description="Short feedback in maximum 30 words on how to improve"
+    )
