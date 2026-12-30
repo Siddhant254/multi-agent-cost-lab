@@ -10,7 +10,9 @@ from src.core.config import REVIEWER_MODEL
 from src.core.schemas import ReviewResult
 from src.core.cost import create_usage_log
 from src.prompts.reviewer_prompt import REVIEWER_SYSTEM_PROMPT, get_reviewer_prompt
+from langsmith import traceable
 
+@traceable(name="code_check", run_type="tool")
 def code_check(report: str) -> list[str]:
     """Free check using Python - no LLM, no cost."""
     issues = []

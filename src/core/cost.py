@@ -94,3 +94,38 @@ def print_cost_report(usage_logs: list[dict]):
     print(f"Total Cost   : ${round(total_cost, 6)}")
     print(f"Cost in INR  : Rs {round(total_cost * 83, 4)}")
     print("=================================\n")
+
+
+def get_cost_summary(usage_logs: list[dict]) -> dict:
+    """Returns agent-wise cost summary as dictionary for API response."""
+    agent_summary = {}
+    for log in usage_logs:
+        agent = log["agent"]
+        if agent not in agent_summary:
+            agent_summary[agent] = {
+                "calls": 0,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "time_seconds": 0.0,
+                "cost_usd": 0.0,
+            }
+        agent_summary[agent]["calls"] += 1
+        agent_summary[agent]["input_tokens"] += log["input_tokens"]
+        agent_summary[agent]["output_tokens"] += log["output_tokens"]
+        agent_summary[agent]["time_seconds"] += log["time_seconds"]
+        agent_summary[agent]["cost_usd"] += log["cost_usd"]
+
+    total_tokens = sum(
+        data["input_tokens"] + data["output_tokens"]
+        for data in agent_summary.values()
+    )
+    total_time = sum(data["time_seconds"] for data in agent_summary.values())
+    total_cost = sum(data["cost_usd"] for data in agent_summary.values())
+
+    return {
+        "agents": agent_summary,
+        "total_tokens": total_tokens,
+        "total_time_seconds": round(total_time, 2),
+        "total_cost_usd": round(total_cost, 6),
+        "total_cost_inr": round(total_cost * 83, 4),
+    }

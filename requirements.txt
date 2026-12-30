@@ -13,3 +13,7 @@ tavily-python
 # Config and data validation
 python-dotenv
 pydantic
+
+fastapi==0.115.6
+langsmith==0.18.3
+uvicorn==0.34.0
